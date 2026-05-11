@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>UNNES FOOD - Pemesanan Makanan Kampus</title>
+  <style>
+    :root {
+      --primary: #1A5D1A; --primary-dark: #144514; --bg: #F5F5F5; --card: #FFFFFF;
+      --text: #212121; --text-sec: #666666; --shadow: 0 2px 8px rgba(0,0,0,0.12);
+      --radius: 12px; --danger: #D32F2F; --success: #388E3C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background: #E0E0E0; font-family: system-ui, -apple-system, sans-serif; color: var(--text); line-height: 1.4; }
+    
+    .app { max-width: 480px; margin: 0 auto; background: var(--bg); min-height: 100vh; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); padding-bottom: 80px; }
+    
+    .app-bar { position: sticky; top: 0; z-index: 100; background: var(--primary); color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .app-title { font-size: 18px; font-weight: 600; letter-spacing: 0.5px; }
+    .app-icons span { font-size: 20px; margin-left: 14px; cursor: pointer; transition: 0.2s; }
+    
+    .nav-tabs { display: flex; overflow-x: auto; background: white; padding: 8px 0; border-bottom: 1px solid #eee; scrollbar-width: none; position: sticky; top: 48px; z-index: 99; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab { flex: 0 0 auto; padding: 8px 12px; font-size: 13px; color: var(--text-sec); white-space: nowrap; cursor: pointer; border-radius: 20px; margin: 0 4px; transition: 0.2s; }
+    .nav-tab.active { background: var(--primary); color: white; }
+    
+    .section { padding: 16px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .hero { background: #E8F5E9; text-align: center; }
+    .hero h1 { font-size: 22px; color: var(--primary-dark); margin-bottom: 8px; line-height: 1.2; }
+    .hero p { font-size: 14px; color: #555; line-height: 1.4; margin-bottom: 12px; }
+    .btn { display: inline-block; background: var(--primary); color: white; padding: 10px 18px; border-radius: 24px; text-decoration: none; font-weight: 500; cursor: pointer; border: none; font-size: 14px; transition: 0.2s; }
+    .btn:active { transform: scale(0.96); }
+    .btn.outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .stats { display: flex; justify-content: space-around; margin: 10px 0; font-size: 12px; color: #777; }
+    
+    .search-wrap { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search-input { flex: 1; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; background: white; }
+    .filter-chips { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+    .chip { padding: 6px 12px; background: #eee; border-radius: 16px; font-size: 12px; white-space: nowrap; cursor: pointer; transition: 0.2s; }
+    .chip.active { background: var(--primary); color: white; }
+    
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 8px; }
+    .menu-card { background: white; border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); transition: 0.2s; cursor: pointer; }
+    .menu-card:active { transform: scale(0.98); }
+    .menu-emoji { font-size: 28px; margin-bottom: 6px; display: block; }
+    .menu-name { font-weight: 600; font-size: 13px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .menu-price { color: var(--danger); font-weight: bold; font-size: 14px; }
+    .menu-tag { font-size: 10px; color: #666; margin-top: 4px; display: inline-block; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
+    .empty-state { text-align: center; padding: 24px 0; color: #999; grid-column: 1/-1; }
+    
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .info-card { background: white; border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); }
+    .info-card h4 { margin-bottom: 4px; font-size: 15px; }
+    .info-card p { font-size: 12px; color: #666; margin: 2px 0; line-height: 1.3; }
+    .price-old { text-decoration: line-through; color: #999; font-size: 12px; }
+    .price-new { color: var(--danger); font-weight: bold; font-size: 15px; }
+    
+    .review-form { display: flex; gap: 8px; margin-bottom: 12px; }
+    .review-form input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+    .review-card { background: white; border-radius: var(--radius); padding: 12px; margin-bottom: 8px; box-shadow: var(--shadow); animation: fadeIn 0.3s ease-out; }
+    .review-stars { color: #FFC107; font-size: 14px; }
+    .review-text { font-size: 13px; margin-top: 4px; color: #333; }
+    .review-meta { font-size: 11px; color: #888; margin-top: 4px; }
+    
+    .footer { background: #212121; color: #ccc; padding: 20px 16px 90px; font-size: 12px; line-height: 1.5; }
+    .footer a { color: #4CAF50; text-decoration: none; }
+    .footer h4 { color: white; margin-bottom: 6px; font-size: 14px; }
+    .newsletter { background: #333; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+    .newsletter input { flex: 1; padding: 8px; border: none; border-radius: 4px 0 0 4px; margin-right: 4px; }
+    .newsletter button { background: var(--primary); color: white; border: none; padding: 8px 12px; border-radius: 0 4px 4px 0; cursor: pointer; }
+    
+    .fab { position: fixed; bottom: 80px; z-index: 90; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: 0.2s; }
+    .fab-cart { right: 20px; background: var(--primary); color: white; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .fab-demo { left: 20px; background: white; color: var(--primary); padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; border: 1px solid var(--primary); }
+    .fab:hover { transform: translateY(-2px); }
+    .badge { position: absolute; top: -4px; right: -4px; background: var(--danger); color: white; font-size: 10px; font-weight: bold; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(2px); }
+    .modal-box { background: white; padding: 20px; border-radius: 14px; width: 100%; max-width: 340px; text-align: center; position: relative; animation: popIn 0.2s ease-out; max-height: 80vh; display: flex; flex-direction: column; }
+    .modal-header { font-size: 18px; font-weight: bold; margin-bottom: 12px; }
+    .modal-body { flex: 1; overflow-y: auto; max-height: 50vh; margin: 10px 0; text-align: left; }
+    .modal-footer { border-top: 1px solid #eee; padding-top: 12px; margin-top: auto; }
+    .close { position: absolute; top: 12px; right: 16px; font-size: 20px; cursor: pointer; color: #666; }
+    
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+    .cart-info { flex: 1; }
+    .cart-name { font-weight: 500; font-size: 14px; }
+    .cart-price { font-size: 12px; color: #666; }
+    .cart-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ccc; background: white; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .qty-btn:active { background: #eee; }
+    .qty-val { min-width: 20px; text-align: center; font-weight: 600; }
+    .cart-total { font-size: 16px; font-weight: bold; color: var(--primary); text-align: right; margin-top: 8px; }
+    .empty-cart { text-align: center; color: #999; padding: 20px 0; }
+    
+    #toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 300; }
+    #toast.show { opacity: 1; bottom: 110px; }
+    
+    @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { height: 4px; width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+    
+    /* 🎡 Lucky Wheel Styles */
+    .wheel-prize { position:absolute;font-size:10px;font-weight:bold;color:white;text-shadow:1px 1px 2px rgba(0,0,0,0.5); pointer-events:none; }
+    
+    /* 🎁 Promo Card Styles */
+    .promo-card { background: white; border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .promo-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background: linear-gradient(90deg, #FFC107, #FF5722, #4CAF50); }
+    .promo-claimed { opacity:0.6; pointer-events:none; filter: grayscale(0.8); }
+    .promo-claimed .btn { background:#ccc !important; border-color:#ccc !important; color:#666 !important; cursor: not-allowed; }
+    .promo-badge { position:absolute; top:8px; right:8px; background:var(--success); color:white; font-size:10px; padding:2px 6px; border-radius:10px; }
+    
+    /* ✨ Animation Classes */
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+    .pulse { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+    
+    /* 📱 Responsive */
+    @media (max-width: 360px) {
+      .app-title { font-size: 16px; }
+      .nav-tab { padding: 8px 10px; font-size: 12px; }
+      .menu-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP APP BAR -->
+    <div class="app-bar">
+      <div class="app-title">UNNES FOOD</div>
+      <div class="app-icons">
+        <span onclick="toggleTheme()">🌙</span>
+        <span onclick="openModal('cartModal')">🛒</span>
+      </div>
+    </div>
+
+    <!-- NAVIGASI -->
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="scrollToSection('home')">Beranda</div>
+      <div class="nav-tab" onclick="scrollToSection('menu')">Menu</div>
+      <div class="nav-tab" onclick="scrollToSection('kantin')">Kantin</div>
+      <div class="nav-tab" onclick="scrollToSection('streetfood')">Street Food</div>
+      <div class="nav-tab" onclick="scrollToSection('promo')">Promo</div>
+      <div class="nav-tab" onclick="scrollToSection('tentang')">Tentang</div>
+    </div>
+
+    <!-- BERANDA -->
+    <div id="home" class="section">
+      <div class="card hero">
+        <h1>Lapar?<br>Kami punya Solusinya.</h1>
+        <p>Temukan ribuan pilihan makanan lezat dari seluruh kantin UNNES & street food sekitar kampus. Pesan, bayar, ambil — semua dari genggamanmu.</p>
+        <button class="btn" onclick="scrollToSection('menu')">Jelajahi Menu →</button>
+        <div class="stats">
+          <span id="statWarung">55 Warung</span>
+          <span id="statMenu">60+ Menu</span>
+          <span id="statPelanggan">15.000+ Pelanggan</span>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:6px;">🍜 🍛 🥤 🍱 🧋 🍔 🍰 Scroll</div>
+      </div>
+
+      <div class="search-wrap">
+        <input type="text" class="search-input" id="searchBox" placeholder="🔍 Cari menu, kantin, atau street food..." oninput="handleSearch()">
+        <button class="btn" style="padding:10px 16px;" onclick="handleSearch()">Cari</button>
+      </div>
+      <div class="filter-chips">
+        <div class="chip active" onclick="setFilter(this)">✨ Semua</div>
+        <div class="chip" onclick="setFilter(this)">🍽 Makanan</div>
+        <div class="chip" onclick="setFilter(this)">🥤 Minuman</div>
+        <div class="chip" onclick="setFilter(this)">🍿 Snack</div>
+        <div class="chip" onclick="setFilter(this)">🍰 Dessert</div>
+        <div class="chip" onclick="setFilter(this)">🥗 Sehat</div>
+        <div class="chip" onclick="setFilter(this)">🍴 Street Food</div>
+      </div>
+    </div>
+
+    <!-- MENU UNGGULAN & DAFTAR LENGKAP -->
+    <div id="menu" class="section">
+      <h3 style="margin-bottom:4px;">MENU UNGGULAN</h3>
+      <p style="font-size:12px;color:#666;margin-bottom:8px;">Menu Terpopuler • Pilihan favorit mahasiswa UNNES setiap harinya</p>
+      <div id="menuCount" style="font-size:12px;color:#555;margin-bottom:8px;font-weight:500;">Menampilkan 0 menu</div>
+      <div id="menuGrid" class="menu-grid"></div>
+      <button class="btn outline" style="width:100%;margin-top:12px;" onclick="resetFilter()">🔄 Tampilkan Semua Menu</button>
+    </div>
+
+    <!-- KANTIN -->
+    <div id="kantin" class="section">
+      <h3 style="margin-bottom:4px;">LOKASI</h3>
+      <h4 style="margin-bottom:2px;">Kantin UNNES</h4>
+      <p style="font-size:12px;color:#666;margin-bottom:12px;">Temukan warung makan favorit di seluruh kampus</p>
+      <div class="info-card"><h4>📍 Kantin FIP</h4><p>Fakultas Ilmu Pendidikan</p><p>⏰ 07:00-16:00 | 🍽 12 Warung | ✅ Buka</p></div>
+      <div class="info-card" style="margin-top:8px;"><h4>📍 Kantin FE</h4><p>Fakultas Ekonomi</p><p>⏰ 07:00-17:00 | 🍽 15 Warung | ✅ Buka</p></div>
+      <div class="info-card" style="margin-top:8px;"><h4>📍 Kantin FK</h4><p>Fakultas Keolahragaan</p><p>⏰ 08:00-15:00 | 🍽 8 Warung | ✅ Buka</p></div>
+      <div class="info-card" style="margin-top:8px;"><h4>📍 Student Center</h4><p>Pusat Kegiatan Mahasiswa</p><p>⏰ 07:00-21:00 | 🍽 20 Warung | ✅ Buka</p></div>
+      <button class="btn outline" style="width:100%;margin-top:12px;" onclick="alert('🗺 Membuka Peta Kampus UNNES...')">🗺 Peta Kampus UNNES — Klik pin untuk detail</button>
+    </div>
+
+    <!-- STREET FOOD -->
+    <div id="streetfood" class="section">
+      <h3 style="margin-bottom:4px;">KULINER SEKITAR KAMPUS</h3>
+      <h4 style="margin-bottom:2px;">Street Food UNNES 🛺</h4>
+      <p style="font-size:12px;color:#666;margin-bottom:12px;">Jajanan dan kuliner legendaris di seputar Jalan Sekaran, Gunungpati & Sekitarnya</p>
+      <div class="card">
+        <h4>Kuliner Luar Kampus Kini Bisa Dipesan!</h4>
+        <p style="font-size:13px;margin:8px 0;">Dari angkringan legendaris di depan gerbang hingga warung sate pinggir jalan — semua bisa kamu order langsung dari UNNES Food. Gratis ongkir area kampus, estimasi 15-30 menit!</p>
+        <p style="font-size:12px;color:#2E7D32;">🏍️ Delivery tersedia | 📍 Area Gunungpati & Sekaran | ⏰ Buka 06:00 - 24:00</p>
+      </div>
+      <div class="filter-chips" style="margin:12px 0;">
+        <div class="chip active">☕ Angkringan</div>
+        <div class="chip">🏠 Warung Makan</div>
+        <div class="chip">🍟 Gorengan</div>
+        <div class="chip">🧋 Minuman</div>
+        <div class="chip">🌙 Kuliner Malam</div>
+      </div>
+      <h4 style="margin-bottom:8px;">Kuliner Malam Sekitar UNNES</h4>
+      <div class="card">
+        <p style="font-size:13px;line-height:1.6;">🥘 Warung Bu Yati (24 jam)<br>🍜 Mie Ayam Pak Slamet (s/d 02:00)<br>☕ Angkringan Mas Bro (s/d 03:00)<br>🔥 Nasi Kucing Pak Tono (s/d 02:00)<br>🌮 Angkringan Depot Semar (s/d 01:00)</p>
+      </div>
+    </div>
+
+    <!-- PROMO -->
+    <div id="promo" class="section">
+      <h3 style="margin-bottom:4px;">PENAWARAN</h3>
+      <h4 style="margin-bottom:2px;">Promo Spesial🔥</h4>
+      <p style="font-size:12px;color:#666;margin-bottom:12px;">🎉 Diskon 30% Mie Ayam Spesial · 🥤 Buy 1 Get 1 Es Teh Jumbo · 🍱 Paket Hemat Siang Rp 15.000 · 🎓 Promo KTM Mahasiswa Diskon 20% · 🛺 Street Food Gratis Ongkir s/d 31 Mei</p>
+      <div class="grid-2" id="promoGrid"></div>
+      <div style="margin-top:16px;text-align:center;">
+        <button class="btn" style="background:#FF9800;border-color:#FF9800;color:white;" onclick="openModal('wheelModal')">🎡 Spin Roda Keberuntungan!</button>
+        <p style="font-size:11px;color:#888;margin-top:6px;">Spin 1x/hari • Hadiah langsung klaim</p>
+      </div>
+    </div>
+
+    <!-- TENTANG -->
+    <div id="tentang" class="section">
+      <h3 style="margin-bottom:4px;">TENTANG KAMI</h3>
+      <h4 style="margin-bottom:8px;">Lahir dari Kampus untuk Kampus</h4>
+      <p style="font-size:13px;line-height:1.5;margin-bottom:12px;">UNNES Food adalah platform digital yang menghubungkan seluruh warung makan di dalam kampus maupun street food di sekitar Universitas Negeri Semarang. Kami hadir untuk memudahkan civitas akademika menikmati hidangan berkualitas dengan harga terjangkau.</p>
+      <p style="font-size:13px;line-height:1.5;margin-bottom:12px;">Didirikan oleh mahasiswa UNNES, kami memahami kebutuhan dan ritme kehidupan kampus yang dinamis dan penuh semangat.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:13px;">
+        <span>⚡ Cepat</span><span>💸 Hemat</span><span>🔒 Aman</span><span>🌿 Hijau</span><span>🏆 Platform Terbaik UNNES 2025</span><span>❤ 15.000+ Pelanggan Setia</span><span>🌟 Rating 4.9/5 dari Mahasiswa</span>
+      </div>
+    </div>
+
+    <!-- ULASAN -->
+    <div class="section">
+      <h3 style="margin-bottom:8px;">ULASAN</h3>
+      <p id="reviewCount" style="font-size:12px;color:#666;margin-bottom:8px;">Kata Mereka (0 ulasan)</p>
+      <div class="review-form">
+        <input type="text" id="reviewInput" placeholder="✍ Tulis Ulasanmu">
+        <button class="btn" style="padding:10px 16px;" onclick="submitReview()">Kirim ✈</button>
+      </div>
+      <div id="reviewList"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <h4>🎓 UNNES FOOD</h4>
+      <p style="margin-bottom:10px;">Platform kuliner digital kampus UNNES — Semarang, Jawa Tengah</p>
+      <p style="margin-bottom:10px;">[📷 Instagram] [🐦 Twitter] [💬 WhatsApp]</p>
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+        <div><strong style="color:white;">Tautan</strong><br><a href="#menu">Menu</a><br><a href="#kantin">Kantin</a><br><a href="#streetfood">Street Food</a><br><a href="#promo">Promo</a><br><a href="#tentang">Tentang</a></div>
+        <div><strong style="color:white;">Bantuan</strong><br><a href="#">FAQ</a><br><a href="#">Hubungi Kami</a><br><a href="#">Kebijakan Privasi</a><br><a href="#">Syarat & Ketentuan</a></div>
+      </div>
+      <div class="newsletter">
+        <p style="margin-bottom:4px;"><strong>Newsletter</strong></p>
+        <p>Dapatkan info promo terbaru!</p>
+        <div style="display:flex;margin-top:8px;">
+          <input type="email" placeholder="Email kamu">
+          <button>→</button>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:11px;color:#888;margin-top:14px;">© 2026 UNNES Food · Dibuat dengan ❤ oleh Mahasiswa UNNES</p>
+    </div>
+  </div>
+
+  <!-- FLOATING BUTTONS -->
+  <div class="fab fab-cart" onclick="openModal('cartModal')">
+    🛒
+    <span id="cartBadge" class="badge" style="display:none;">0</span>
+  </div>
+  <div class="fab fab-demo" onclick="openModal('demoModal')">▶ Demo Video</div>
+
+  <!-- MODALS -->
+  <div id="cartModal" class="modal" onclick="closeOnBg(event, 'cartModal')">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('cartModal')">✕</span>
+      <div class="modal-header">🛒 Keranjang</div>
+      <div id="cartItems" class="modal-body">
+        <div class="empty-cart">🛒 Keranjang masih kosong</div>
+      </div>
+      <div class="modal-footer">
+        <div id="cartTotal" class="cart-total">Total: Rp 0</div>
+        <div id="appliedPromo" style="font-size:12px;color:var(--success);margin:8px 0;display:none;">✅ Promo: <span id="promoName"></span></div>
+        <select id="promoSelect" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:8px;font-size:13px;">
+          <option value="">-- Pilih Promo (Opsional) --</option>
+        </select>
+        <button class="btn" style="width:100%;margin-top:10px;" onclick="checkout()">Pesan Sekarang 🎉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="demoModal" class="modal" onclick="closeOnBg(event, 'demoModal')">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('demoModal')">✕</span>
+      <h3>📦 Demo Video UNNES Food</h3>
+      <div style="text-align:left;margin:14px 0;font-size:14px;line-height:1.6;background:#f8f9fa;padding:10px;border-radius:8px;">
+        ✅ Pesanan Diterima<br>⌛ Sedang Dimasak<br>🚶 Siap Diambil
+      </div>
+      <button class="btn outline" onclick="closeModal('demoModal')">Tutup</button>
+    </div>
+  </div>
+
+  <!-- 🎡 MODAL RODA KEBERUNTUNGAN -->
+  <div id="wheelModal" class="modal" onclick="closeOnBg(event, 'wheelModal')">
+    <div class="modal-box" style="max-width:320px;">
+      <span class="close" onclick="closeModal('wheelModal')">✕</span>
+      <div class="modal-header">🎡 Roda Keberuntungan</div>
+      <div class="modal-body" style="text-align:center;">
+        <p style="font-size:12px;color:#666;margin-bottom:10px;">Spin sekali per hari untuk dapatkan hadiah spesial!</p>
+        <div style="position:relative;width:200px;height:200px;margin:0 auto 15px;">
+          <div id="wheel" style="width:100%;height:100%;border-radius:50%;background:conic-gradient(#FFC107 0deg 60deg,#4CAF50 60deg 120deg,#2196F3 120deg 180deg,#9C27B0 180deg 240deg,#FF5722 240deg 300deg,#E91E63 300deg 360deg);border:4px solid white;box-shadow:0 4px 12px rgba(0,0,0,0.2);transition:transform 4s cubic-bezier(0.17,0.67,0.12,0.99);position:relative;">
+            <span class="wheel-prize" style="top:15px;left:50%;transform:translateX(-50%);">Diskon 10%</span>
+            <span class="wheel-prize" style="top:50%;right:15px;transform:translateY(-50%);">Free Es Teh</span>
+            <span class="wheel-prize" style="bottom:15px;left:50%;transform:translateX(-50%);">Cashback 5K</span>
+            <span class="wheel-prize" style="top:50%;left:15px;transform:translateY(-50%);">Diskon 20%</span>
+            <span class="wheel-prize" style="top:30%;left:25%;font-size:9px;">🎁 Gratis Snack</span>
+            <span class="wheel-prize" style="top:30%;right:25%;font-size:9px;">Coba Lagi</span>
+          </div>
+          <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:20px solid #D32F2F;z-index:2;"></div>
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">🎰</div>
+        </div>
+        <div id="wheelResult" style="min-height:24px;font-weight:600;color:var(--primary);margin:10px 0;"></div>
+        <button id="spinBtn" class="btn" style="width:100%;padding:12px;font-size:14px;" onclick="spinWheel()">🎡 SPIN SEKARANG!</button>
+        <p id="spinInfo" style="font-size:11px;color:#888;margin-top:8px;">Sisa spin hari ini: <strong id="spinsLeft">1</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🎁 MODAL KLAIM HADIAH -->
+  <div id="prizeModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('prizeModal')">✕</span>
+      <div class="modal-header">🎉 Selamat!</div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-size:48px;margin:10px 0;" id="prizeEmoji">🎁</div>
+        <h4 id="prizeTitle" style="margin-bottom:8px;">Anda Mendapatkan Hadiah!</h4>
+        <p id="prizeDesc" style="font-size:13px;color:#666;margin-bottom:15px;"></p>
+        <div id="prizeCode" style="background:#f0f0f0;padding:8px 12px;border-radius:6px;font-family:monospace;font-weight:bold;margin-bottom:15px;display:none;"></div>
+        <button class="btn" style="width:100%;" onclick="claimPrize()">✅ Klaim Hadiah</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ============================================
+    // 🍽️ UNNES FOOD - COMPLETE APPLICATION
+    // ============================================
+
+    // 📦 DATABASE MENU
+    const menuDB = [
+      { id: 1, name: "Nasi Goreng Spesial", cat: "Makanan", price: 15000, emoji: "🍳", loc: "Kantin FIP" },
+      { id: 2, name: "Mie Ayam Bakso", cat: "Makanan", price: 12000, emoji: "🍜", loc: "Kantin FE" },
+      { id: 3, name: "Ayam Geprek Sambal", cat: "Makanan", price: 18000, emoji: "🍗", loc: "Kantin FT" },
+      { id: 4, name: "Nasi Pecel Komplit", cat: "Makanan", price: 10000, emoji: "🥗", loc: "Kantin FIS" },
+      { id: 5, name: "Sate Ayam Madura", cat: "Makanan", price: 20000, emoji: "🥑", loc: "Street Food" },
+      { id: 6, name: "Bakso Beranak", cat: "Makanan", price: 15000, emoji: "🍢", loc: "Kantin SC" },
+      { id: 7, name: "Nasi Padang Komplit", cat: "Makanan", price: 22000, emoji: "🍛", loc: "Kantin FIP" },
+      { id: 8, name: "Gudeg Yogya", cat: "Makanan", price: 18000, emoji: "🍲", loc: "Kantin FE" },
+      { id: 9, name: "Lontong Sayur", cat: "Makanan", price: 10000, emoji: "🥞", loc: "Kantin FK" },
+      { id: 10, name: "Indomie Goreng 2 Telur", cat: "Makanan", price: 12000, emoji: "🍝", loc: "Angkringan" },
+      { id: 11, name: "Nasi Rawon", cat: "Makanan", price: 20000, emoji: "🥘", loc: "Kantin FIP" },
+      { id: 12, name: "Mie Goreng Jawa", cat: "Makanan", price: 15000, emoji: "🍝", loc: "Kantin FE" },
+      { id: 13, name: "Es Teh Manis Jumbo", cat: "Minuman", price: 5000, emoji: "🥶", loc: "Semua Kantin" },
+      { id: 14, name: "Jus Alpukat Coklat", cat: "Minuman", price: 12000, emoji: "🥤", loc: "Kantin SC" },
+      { id: 15, name: "Kopi Susu Gula Aren", cat: "Minuman", price: 15000, emoji: "☕", loc: "Street Food" },
+      { id: 16, name: "Boba Brown Sugar", cat: "Minuman", price: 18000, emoji: "🧋", loc: "Kantin FE" },
+      { id: 17, name: "Es Cendol Dawet", cat: "Minuman", price: 8000, emoji: "🍹", loc: "Kantin FIP" },
+      { id: 18, name: "Wedang Jahe Merah", cat: "Minuman", price: 7000, emoji: "🫖", loc: "Angkringan" },
+      { id: 19, name: "Air Mineral Botol", cat: "Minuman", price: 3000, emoji: "💧", loc: "Semua" },
+      { id: 20, name: "Es Jeruk Peras", cat: "Minuman", price: 6000, emoji: "🍊", loc: "Kantin FK" },
+      { id: 21, name: "Teh Tarik Panas", cat: "Minuman", price: 8000, emoji: "🍵", loc: "Street Food" },
+      { id: 22, name: "Gorengan Mix (5pcs)", cat: "Snack", price: 5000, emoji: "🍿", loc: "Angkringan" },
+      { id: 23, name: "Cimol Isi Sambal", cat: "Snack", price: 8000, emoji: "🥔", loc: "Street Food" },
+      { id: 24, name: "Roti Bakar Coklat Keju", cat: "Snack", price: 10000, emoji: "🍞", loc: "Kantin SC" },
+      { id: 25, name: "Pisang Keju Susu", cat: "Snack", price: 12000, emoji: "🍌", loc: "Kantin FE" },
+      { id: 26, name: "Cireng Isi Ayam", cat: "Snack", price: 7000, emoji: "🥟", loc: "Street Food" },
+      { id: 27, name: "Sosis Bakar", cat: "Snack", price: 6000, emoji: "🌭", loc: "Angkringan" },
+      { id: 28, name: "Tahu Isi Pedas", cat: "Snack", price: 5000, emoji: "🥟", loc: "Kantin FIP" },
+      { id: 29, name: "Martabak Manis Spesial", cat: "Dessert", price: 35000, emoji: "🥞", loc: "Kuliner Malam" },
+      { id: 30, name: "Puding Coklat Lumer", cat: "Dessert", price: 10000, emoji: "🍮", loc: "Kantin FIP" },
+      { id: 31, name: "Es Krim Cone", cat: "Dessert", price: 8000, emoji: "🍦", loc: "Kantin FT" },
+      { id: 32, name: "Kue Cubit Green Tea", cat: "Dessert", price: 12000, emoji: "🍰", loc: "Street Food" },
+      { id: 33, name: "Pisang Goreng Keju", cat: "Dessert", price: 9000, emoji: "🍌", loc: "Kantin FE" },
+      { id: 34, name: "Kolak Pisang", cat: "Dessert", price: 7000, emoji: "🥣", loc: "Angkringan" },
+      { id: 35, name: "Salad Buah Segar", cat: "Sehat", price: 15000, emoji: "🍇", loc: "Kantin SC" },
+      { id: 36, name: "Oatmeal Yogurt", cat: "Sehat", price: 18000, emoji: "🥣", loc: "Kantin FE" },
+      { id: 37, name: "Smoothie Mangga", cat: "Sehat", price: 14000, emoji: "🥭", loc: "Kantin FIS" },
+      { id: 38, name: "Telur Rebus + Roti", cat: "Sehat", price: 12000, emoji: "🥚", loc: "Kantin FIP" },
+      { id: 39, name: "Buah Potong Segar", cat: "Sehat", price: 10000, emoji: "🍉", loc: "Kantin SC" },
+      { id: 40, name: "Nasi Kucing Komplit", cat: "Street Food", price: 8000, emoji: "🍱", loc: "Angkringan" },
+      { id: 41, name: "Dimsum Ayam Udang", cat: "Makanan", price: 15000, emoji: "🥟", loc: "Kuliner Malam" },
+      { id: 42, name: "Rice Bowl Teriyaki", cat: "Makanan", price: 18000, emoji: "🍱", loc: "Kantin FT" },
+      { id: 43, name: "Seblak Tulang Pedas", cat: "Makanan", price: 14000, emoji: "🌶", loc: "Street Food" },
+      { id: 44, name: "Ayam Penyet Sambal Ijo", cat: "Makanan", price: 16000, emoji: "🍗", loc: "Kantin SC" },
+      { id: 45, name: "Jus Melon Segar", cat: "Minuman", price: 10000, emoji: "🍈", loc: "Kantin FE" },
+      { id: 46, name: "Thai Tea Original", cat: "Minuman", price: 12000, emoji: "🧋", loc: "Street Food" },
+      { id: 47, name: "Butterhub Garlic Bread", cat: "Snack", price: 12000, emoji: "🥖", loc: "Kantin SC" },
+      { id: 48, name: "Risoles Mayo", cat: "Snack", price: 6000, emoji: "🥟", loc: "Street Food" },
+      { id: 49, name: "Butterhub Croissant", cat: "Dessert", price: 18000, emoji: "🥐", loc: "Kantin SC" },
+      { id: 50, name: "Hivencake Red Velvet", cat: "Dessert", price: 25000, emoji: "🍰", loc: "Street Food" },
+      { id: 51, name: "Hivencake Brownies", cat: "Dessert", price: 20000, emoji: "🍫", loc: "Kantin FE" },
+      { id: 52, name: "Es Krim Sundae", cat: "Dessert", price: 12000, emoji: "🍨", loc: "Kantin FIP" },
+      { id: 53, name: "Sandwich Telur", cat: "Sehat", price: 15000, emoji: "🥪", loc: "Kantin FE" },
+      { id: 54, name: "Granola Bowl", cat: "Sehat", price: 22000, emoji: "🥣", loc: "Street Food" },
+      { id: 55, name: "Sate Taichan 10 Tusuk", cat: "Street Food", price: 25000, emoji: "🔥", loc: "Kuliner Malam" },
+      { id: 56, name: "Bakso Bakar Pedas", cat: "Street Food", price: 12000, emoji: "🥩", loc: "Kuliner Malam" },
+      { id: 57, name: "Nasi Liwet Komplit", cat: "Street Food", price: 18000, emoji: "🍚", loc: "Angkringan" },
+      { id: 58, name: "Soto Ayam Lamongan", cat: "Street Food", price: 15000, emoji: "🥣", loc: "Kuliner Malam" },
+      { id: 59, name: "Seblak Ceker Pedas", cat: "Street Food", price: 13000, emoji: "🌶", loc: "Angkringan" },
+      { id: 60, name: "Sate Lilit Bali", cat: "Street Food", price: 18000, emoji: "🥩", loc: "Kantin FK" }
+    ];
+
+    // 🎁 DATABASE PROMO
+    const promoDB = [
+      { id: 'PROMO30', name: 'Diskon 30% Mie Ayam', discount: 0.3, minPurchase: 12000, category: 'Makanan', emoji: '🍜', desc: 'Diskon 30% untuk semua menu Mie Ayam' },
+      { id: 'B1G1TEH', name: 'Buy 1 Get 1 Es Teh', type: 'bogo', item: 'Es Teh Manis Jumbo', emoji: '🥤', desc: 'Beli 1 Es Teh, gratis 1 lagi!' },
+      { id: 'HEMAT15K', name: 'Paket Hemat Siang', fixedDiscount: 10000, minPurchase: 15000, emoji: '🍱', desc: 'Potong Rp 10.000 untuk pembelian min. Rp 15.000' },
+      { id: 'KTM20', name: 'Diskon Mahasiswa 20%', discount: 0.2, requiresKTM: true, emoji: '🎓', desc: 'Tunjukkan KTM, dapatkan diskon 20%' },
+      { id: 'FREEONGKIR', name: 'Gratis Ongkir', freeShipping: true, emoji: '🛺', desc: 'Gratis ongkir untuk order Street Food' }
+    ];
+
+    // 🎡 DATABASE HADIAH RODA
+    const wheelPrizes = [
+      { id: 0, name: 'Diskon 10%', type: 'discount', value: 0.1, emoji: '💰', probability: 0.30, desc: 'Diskon 10% untuk pesanan berikutnya' },
+      { id: 1, name: 'Free Es Teh', type: 'freeItem', item: 'Es Teh Manis Jumbo', emoji: '🥤', probability: 0.25, desc: 'Gratis 1 Es Teh Manis Jumbo' },
+      { id: 2, name: 'Cashback 5K', type: 'cashback', value: 5000, emoji: '💵', probability: 0.20, desc: 'Cashback Rp 5.000 ke saldo akun' },
+      { id: 3, name: 'Diskon 20%', type: 'discount', value: 0.2, emoji: '🔥', probability: 0.15, desc: 'Diskon 20% untuk pesanan berikutnya' },
+      { id: 4, name: 'Gratis Snack', type: 'freeItem', item: 'Gorengan Mix (5pcs)', emoji: '🍿', probability: 0.08, desc: 'Gratis Gorengan Mix 5pcs' },
+      { id: 5, name: 'Coba Lagi', type: 'tryAgain', emoji: '🔄', probability: 0.02, desc: 'Yah... coba lagi besok!' }
+    ];
+
+    // 🛒 STATE GLOBAL
+    let cart = [];
+    let reviews = [
+      { name: "Mahasiswa A", text: "Mantap, pesan cepat dan makanan hangat!", stars: 5 },
+      { name: "Mahasiswa B", text: "Harga mahasiswa banget, recommended!", stars: 4 },
+      { name: "Mahasiswa C", text: "Street food delivery-nya beneran cepet.", stars: 5 }
+    ];
+    let currentFilter = "Semua";
+    let searchQuery = "";
+    let claimedPromos = JSON.parse(localStorage.getItem('claimedPromos') || '[]');
+    let wheelData = JSON.parse(localStorage.getItem('wheelData') || '{"lastSpin": null, "spinsToday": 1}');
+    let currentPrize = null;
+    let appliedPromoCode = null;
+
+    // ============================================
+    // 🖼️ RENDER FUNCTIONS
+    // ============================================
+
+    function renderMenus() {
+      const grid = document.getElementById("menuGrid");
+      const count = document.getElementById("menuCount");
+      grid.innerHTML = "";
+      
+      const filtered = menuDB.filter(item => {
+        const matchCat = currentFilter === "Semua" || item.cat === currentFilter;
+        const matchSearch = item.name.toLowerCase().includes(searchQuery) || 
+                            item.cat.toLowerCase().includes(searchQuery) ||
+                            item.loc.toLowerCase().includes(searchQuery);
+        return matchCat && matchSearch;
+      });
+
+      count.textContent = `Menampilkan ${filtered.length} menu`;
+      
+      if(filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">🔍 Tidak ada menu yang cocok.<br><small>Coba kata kunci lain atau reset filter.</small></div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "menu-card fade-in";
+        card.innerHTML = `
+          <span class="menu-emoji">${item.emoji}</span>
+          <div class="menu-name" title="${item.name}">${item.name}</div>
+          <div class="menu-price">Rp ${item.price.toLocaleString('id-ID')}</div>
+          <span class="menu-tag">${item.cat} • ${item.loc}</span>
+        `;
+        card.onclick = () => addToCart(item);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderPromos() {
+      const grid = document.getElementById("promoGrid");
+      grid.innerHTML = "";
+      
+      promoDB.forEach(promo => {
+        const isClaimed = claimedPromos.includes(promo.id);
+        const card = document.createElement("div");
+        card.className = `promo-card fade-in ${isClaimed ? 'promo-claimed' : ''}`;
+        
+        let actionBtn = isClaimed 
+          ? `<span class="promo-badge">✓ Diklaim</span>`
+          : `<button class="btn outline" style="width:100%;margin-top:8px;padding:6px;font-size:12px;" onclick="claimPromo('${promo.id}')">Klaim Promo</button>`;
+        
+        card.innerHTML = `
+          <div style="font-size:24px;margin-bottom:4px;">${promo.emoji}</div>
+          <h4 style="margin-bottom:4px;font-size:14px;">${promo.name}</h4>
+          <p style="font-size:11px;color:#666;margin-bottom:8px;line-height:1.3;">${promo.desc}</p>
+          ${actionBtn}
+        `;
+        grid.appendChild(card);
+      });
+      
+      updatePromoSelect();
+    }
+
+    function renderReviews() {
+      const container = document.getElementById("reviewList");
+      const count = document.getElementById("reviewCount");
+      count.textContent = `Kata Mereka (${reviews.length} ulasan)`;
+      let html = "";
+      reviews.forEach(r => {
+        html += `<div class="review-card"><div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div><div class="review-text">"${r.text}"</div><div class="review-meta">👤 ${r.name} • Baru saja</div></div>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderCartItems() {
+      const container = document.getElementById("cartItems");
+      if(cart.length === 0) {
+        container.innerHTML = `<div class="empty-cart">🛒 Keranjang masih kosong<br><small style="color:#aaa;margin-top:4px;display:block;">Klik menu di atas untuk memesan</small></div>`;
+        document.getElementById("cartTotal").textContent = "Total: Rp 0";
+        return;
+      }
+      let html = "", total = 0;
+      cart.forEach(item => {
+        const subtotal = item.price * item.qty;
+        total += subtotal;
+        html += `<div class="cart-item"><div class="cart-info"><div class="cart-name">${item.emoji} ${item.name}</div><div class="cart-price">Rp ${item.price.toLocaleString('id-ID')} / pcs</div></div><div class="cart-controls"><button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button><span class="qty-val">${item.qty}</span><button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button></div></div>`;
+      });
+      container.innerHTML = html;
+      
+      if(appliedPromoCode) {
+        const promo = promoDB.find(p => p.id === appliedPromoCode);
+        if(promo) {
+          const discount = promo.discount ? total * promo.discount : (promo.fixedDiscount || 0);
+          total = Math.max(0, total - discount);
+        }
+      }
+      
+      document.getElementById("cartTotal").textContent = `Total: Rp ${total.toLocaleString('id-ID')}`;
+    }
+
+    function updatePromoSelect() {
+      const select = document.getElementById("promoSelect");
+      select.innerHTML = '<option value="">-- Pilih Promo (Opsional) --</option>';
+      
+      promoDB.forEach(promo => {
+        if(claimedPromos.includes(promo.id)) {
+          const option = document.createElement("option");
+          option.value = promo.id;
+          option.textContent = `✓ ${promo.name}`;
+          option.disabled = false;
+          select.appendChild(option);
+        }
+      });
+      
+      select.onchange = (e) => {
+        appliedPromoCode = e.target.value || null;
+        if(appliedPromoCode) {
+          const promo = promoDB.find(p => p.id === appliedPromoCode);
+          document.getElementById("promoName").textContent = promo.name;
+          document.getElementById("appliedPromo").style.display = "block";
+        } else {
+          document.getElementById("appliedPromo").style.display = "none";
+        }
+        renderCartItems();
+      };
+    }
+
+    function updateCartUI() {
+      const badge = document.getElementById("cartBadge");
+      const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
+      badge.textContent = totalItems;
+      badge.style.display = totalItems > 0 ? "flex" : "none";
+      renderCartItems();
+    }
+
+    function updateWheelUI() {
+      document.getElementById("spinsLeft").textContent = wheelData.spinsToday;
+      const spinBtn = document.getElementById("spinBtn");
+      const now = new Date();
+      const lastSpin = wheelData.lastSpin ? new Date(wheelData.lastSpin) : null;
+      
+      if(lastSpin && lastSpin.toDateString() !== now.toDateString()) {
+        wheelData.spinsToday = 1;
+        wheelData.lastSpin = null;
+        saveWheelData();
+      }
+      
+      if(wheelData.spinsToday <= 0) {
+        spinBtn.disabled = true;
+        spinBtn.textContent = "⏰ Spin Besok!";
+        spinBtn.style.background = "#ccc";
+      } else {
+        spinBtn.disabled = false;
+        spinBtn.textContent = "🎡 SPIN SEKARANG!";
+        spinBtn.style.background = "";
+      }
+    }
+
+    // ============================================
+    // 🛒 CART FUNCTIONS
+    // ============================================
+
+    function addToCart(item) {
+      const existing = cart.find(c => c.id === item.id);
+      if(existing) existing.qty++;
+      else cart.push({ ...item, qty: 1 });
+      updateCartUI();
+      showToast(`✅ ${item.name} ditambahkan ke keranjang`);
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if(!item) return;
+      item.qty += delta;
+      if(item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    function checkout() {
+      if(cart.length === 0) return alert("🛒 Keranjang kosong! Tambahkan menu dulu.");
+      
+      let total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+      
+      if(appliedPromoCode) {
+        const promo = promoDB.find(p => p.id === appliedPromoCode);
+        if(promo) {
+          if(promo.discount) total *= (1 - promo.discount);
+          if(promo.fixedDiscount) total = Math.max(0, total - promo.fixedDiscount);
+        }
+      }
+      
+      alert(`🎉 Pesanan berhasil dibuat!\nTotal: Rp ${Math.round(total).toLocaleString('id-ID')}\nEstimasi siap: 15-20 menit\n\n📱 Cek status pesanan di menu "Pesanan Saya"`);
+      cart = [];
+      appliedPromoCode = null;
+      updateCartUI();
+      closeModal('cartModal');
+    }
+
+    // ============================================
+    // 🎁 PROMO FUNCTIONS
+    // ============================================
+
+    function claimPromo(promoId) {
+      if(claimedPromos.includes(promoId)) {
+        showToast("⚠️ Promo sudah diklaim sebelumnya!");
+        return;
+      }
+      
+      const promo = promoDB.find(p => p.id === promoId);
+      if(!promo) return;
+      
+      if(promo.requiresKTM) {
+        if(!confirm("🎓 Promo ini memerlukan verifikasi KTM.\n\nApakah Anda ingin mengupload foto KTM untuk verifikasi?")) {
+          return;
+        }
+        showToast("📸 Upload KTM berhasil! Promo akan aktif dalam 5 menit.");
+      }
+      
+      claimedPromos.push(promoId);
+      localStorage.setItem('claimedPromos', JSON.stringify(claimedPromos));
+      
+      renderPromos();
+      showToast(`🎉 ${promo.name} berhasil diklaim!`);
+      
+      if(promo.type === 'bogo' && promo.item) {
+        const item = menuDB.find(m => m.name === promo.item);
+        if(item) {
+          addToCart(item);
+          addToCart({...item, id: item.id + '_free', name: item.name + ' (FREE)', price: 0});
+        }
+      }
+    }
+
+    // ============================================
+    // 🎡 LUCKY WHEEL FUNCTIONS
+    // ============================================
+
+    function spinWheel() {
+      if(wheelData.spinsToday <= 0) {
+        showToast("⏰ Spin sudah habis hari ini. Coba lagi besok!");
+        return;
+      }
+      
+      const wheel = document.getElementById("wheel");
+      const spinBtn = document.getElementById("spinBtn");
+      const resultEl = document.getElementById("wheelResult");
+      
+      spinBtn.disabled = true;
+      spinBtn.textContent = "🎡 Memutar...";
+      resultEl.textContent = "";
+      
+      const rand = Math.random();
+      let cumulative = 0;
+      let selectedPrize = wheelPrizes[0];
+      
+      for(const prize of wheelPrizes) {
+        cumulative += prize.probability;
+        if(rand <= cumulative) {
+          selectedPrize = prize;
+          break;
+        }
+      }
+      
+      const baseRotations = 1440 + Math.random() * 720;
+      const prizeAngle = selectedPrize.id * 60;
+      const targetRotation = baseRotations + (360 - prizeAngle) + 90;
+      
+      wheel.style.transition = "transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)";
+      wheel.style.transform = `rotate(${targetRotation}deg)`;
+      
+      setTimeout(() => {
+        currentPrize = selectedPrize;
+        resultEl.innerHTML = `🎉 ${selectedPrize.emoji} ${selectedPrize.name}!`;
+        
+        wheelData.spinsToday--;
+        wheelData.lastSpin = new Date().toISOString();
+        saveWheelData();
+        updateWheelUI();
+        
+        setTimeout(() => {
+          if(selectedPrize.type !== 'tryAgain') {
+            showPrizeModal(selectedPrize);
+          } else {
+            showToast("🔄 Yah... coba lagi besok!");
+            closeModal('wheelModal');
+          }
+        }, 1500);
+        
+      }, 4000);
+    }
+
+    function showPrizeModal(prize) {
+      document.getElementById("prizeEmoji").textContent = prize.emoji;
+      document.getElementById("prizeTitle").textContent = `Anda Mendapatkan ${prize.name}!`;
+      document.getElementById("prizeDesc").textContent = prize.desc;
+      
+      const codeEl = document.getElementById("prizeCode");
+      if(prize.type === 'discount' || prize.type === 'cashback') {
+        const code = `${prize.type.toUpperCase()}${Date.now().toString().slice(-4)}`;
+        codeEl.textContent = `Kode: ${code}`;
+        codeEl.style.display = "block";
+        currentPrize.code = code;
+      } else {
+        codeEl.style.display = "none";
+      }
+      
+      openModal('prizeModal');
+    }
+
+    function claimPrize() {
+      if(!currentPrize) return;
+      
+      if(currentPrize.type === 'freeItem' && currentPrize.item) {
+        const item = menuDB.find(m => m.name === currentPrize.item);
+        if(item) {
+          const freeItem = {...item, id: item.id + '_prize', price: 0, isFree: true};
+          cart.push({...freeItem, qty: 1});
+          updateCartUI();
+          showToast(`🎁 ${currentPrize.item} ditambahkan ke keranjang!`);
+        }
+      } else if(currentPrize.type === 'discount' || currentPrize.type === 'cashback') {
+        const promoId = `WHEEL_${currentPrize.type.toUpperCase()}_${currentPrize.value}`;
+        if(!claimedPromos.includes(promoId)) {
+          claimedPromos.push(promoId);
+          localStorage.setItem('claimedPromos', JSON.stringify(claimedPromos));
+          renderPromos();
+        }
+        showToast(`💾 Kode ${currentPrize.code} tersimpan!`);
+      }
+      
+      closeModal('prizeModal');
+      closeModal('wheelModal');
+    }
+
+    function saveWheelData() {
+      localStorage.setItem('wheelData', JSON.stringify(wheelData));
+    }
+
+    // ============================================
+    // 🔍 SEARCH & FILTER
+    // ============================================
+
+    function handleSearch() {
+      searchQuery = document.getElementById("searchBox").value.toLowerCase().trim();
+      renderMenus();
+    }
+
+    function setFilter(el) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      currentFilter = el.textContent.replace(/[^\w\s]/gi, '').trim();
+      renderMenus();
+    }
+
+    function resetFilter() {
+      document.getElementById("searchBox").value = "";
+      searchQuery = "";
+      currentFilter = "Semua";
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      document.querySelector('.chip').classList.add('active');
+      renderMenus();
+      scrollToSection('menu');
+    }
+
+    // ============================================
+    // 🧭 NAVIGASI & UI UTILS
+    // ============================================
+
+    function scrollToSection(id) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById(id).scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+
+    function toggleTheme() { 
+      showToast("🌙 Mode Gelap akan tersedia di update berikutnya!"); 
+    }
+
+    function openModal(id) { 
+      document.getElementById(id).style.display = 'flex'; 
+      if(id === 'cartModal') {
+        updatePromoSelect();
+        renderCartItems();
+      }
+      if(id === 'wheelModal') {
+        updateWheelUI();
+        document.getElementById("wheel").style.transform = "rotate(0deg)";
+        document.getElementById("wheelResult").textContent = "";
+      }
+    }
+
+    function closeModal(id) { 
+      document.getElementById(id).style.display = 'none'; 
+    }
+
+    function closeOnBg(e, id) { 
+      if(e.target === document.getElementById(id)) closeModal(id); 
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // ============================================
+    // 📝 REVIEW FUNCTIONS
+    // ============================================
+
+    function submitReview() {
+      const input = document.getElementById("reviewInput");
+      const text = input.value.trim();
+      if(!text) return alert("✍️ Ulasan tidak boleh kosong!");
+      reviews.unshift({ name: "Kamu", text, stars: 5 });
+      input.value = "";
+      renderReviews();
+      showToast("✈ Ulasan berhasil dikirim!");
+    }
+
+    // ============================================
+    // 🚀 INITIALIZATION
+    // ============================================
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMenus();
+      renderPromos();
+      renderReviews();
+      updateCartUI();
+      updateWheelUI();
+      
+      document.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape') {
+          document.querySelectorAll('.modal').forEach(m => {
+            if(m.style.display === 'flex') m.style.display = 'none';
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
